@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DevHub — AI-Powered Developer Hub</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="shell">
+
+  <div class="topbar">
+    <div class="logo"><span class="prompt">~/</span>devhub<span class="cursor"></span></div>
+    <div style="font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted);">local instance</div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">status: shipping</div>
+        <h1>Build in public.<br>Track it <span class="accent">all</span> in one place.</h1>
+        <p class="sub">Your portfolio, your projects, your practice log, your learning path, your GitHub activity, and your resume — one hub, no context switching.</p>
+      </div>
+      <div class="growth-grid-wrap">
+        <div class="growth-grid-label"><span>practice + learning activity</span><span id="grid-range">last 98 days</span></div>
+        <div class="growth-grid" id="growth-grid"></div>
+        <div class="stat-row">
+          <div class="stat"><b id="stat-solved">0</b><span>solved</span></div>
+          <div class="stat"><b id="stat-projects">0</b><span>projects</span></div>
+          <div class="stat"><b id="stat-learning">0</b><span>learning</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="projects">projects</button>
+    <button class="tab-btn" data-tab="readme">readme-gen</button>
+    <button class="tab-btn" data-tab="practice">practice</button>
+    <button class="tab-btn" data-tab="learning">learning</button>
+    <button class="tab-btn" data-tab="github">github</button>
+    <button class="tab-btn" data-tab="resume">resume</button>
+  </nav>
+
+  <!-- PROJECTS / PORTFOLIO -->
+  <section class="panel active" id="panel-projects">
+    <div class="card">
+      <h3>Add a project</h3>
+      <div class="row">
+        <div><label>Title</label><input type="text" id="proj-title" placeholder="e.g. Weather Dashboard" /></div>
+        <div><label>Status</label>
+          <select id="proj-status">
+            <option value="in-progress">in progress</option>
+            <option value="completed">completed</option>
+            <option value="planned">planned</option>
+          </select>
+        </div>
+      </div>
+      <label>Description</label>
+      <textarea id="proj-desc" placeholder="What does it do, what did you learn building it?"></textarea>
+      <div class="row">
+        <div><label>Tags (comma separated)</label><input type="text" id="proj-tags" placeholder="react, api, css" /></div>
+        <div><label>Repo URL</label><input type="text" id="proj-repo" placeholder="https://github.com/you/repo" /></div>
+        <div><label>Live URL</label><input type="text" id="proj-live" placeholder="https://your-demo.dev" /></div>
+      </div>
+      <div style="margin-top: 14px;"><button class="btn primary" id="proj-add-btn">Add project</button></div>
+    </div>
+    <div id="projects-list"></div>
+  </section>
+
+  <!-- README GENERATOR -->
+  <section class="panel" id="panel-readme">
+    <div class="card">
+      <h3>Generate a README</h3>
+      <p>Fill in your project details — DevHub drafts a ready-to-paste README.md. If an Anthropic API key is configured on the server, it'll write a more tailored version; otherwise it uses a clean template.</p>
+      <div class="row">
+        <div><label>Project name</label><input type="text" id="rm-name" placeholder="Weather Dashboard" /></div>
+        <div><label>License</label><input type="text" id="rm-license" placeholder="MIT" value="MIT" /></div>
+      </div>
+      <label>Description</label>
+      <textarea id="rm-desc" placeholder="One or two sentences about the project"></textarea>
+      <label>Tech stack (comma separated)</label>
+      <input type="text" id="rm-stack" placeholder="React, Node.js, Express" />
+      <label>Key features (one per line)</label>
+      <textarea id="rm-features" placeholder="Dark mode&#10;5-day forecast&#10;Saved locations"></textarea>
+      <label>Install steps (one per line, optional — sensible defaults used otherwise)</label>
+      <textarea id="rm-install" placeholder="git clone ...&#10;npm install&#10;npm start"></textarea>
+      <label>Usage example (optional)</label>
+      <textarea id="rm-usage" placeholder="npm run dev"></textarea>
+      <div style="margin-top: 14px; display:flex; gap:10px;">
+        <button class="btn primary" id="rm-generate-btn">Generate README</button>
+        <button class="btn" id="rm-copy-btn">Copy to clipboard</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Preview</h3>
+      <pre class="readme-out" id="rm-output">// your generated README will appear here</pre>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="panel" id="panel-practice">
+    <div class="card">
+      <h3>Log a practice session</h3>
+      <div class="row">
+        <div><label>Challenge</label><input type="text" id="pr-challenge" placeholder="Two Sum" /></div>
+        <div><label>Difficulty</label>
+          <select id="pr-difficulty">
+            <option value="easy">easy</option>
+            <option value="medium">medium</option>
+            <option value="hard">hard</option>
+          </select>
+        </div>
+        <div><label>Status</label>
+          <select id="pr-status">
+            <option value="attempted">attempted</option>
+            <option value="solved">solved</option>
+            <option value="stuck">stuck</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>Topic</label><input type="text" id="pr-topic" placeholder="arrays, recursion, graphs..." /></div>
+        <div><label>Attempts</label><input type="number" id="pr-attempts" value="1" min="1" /></div>
+        <div><label>Minutes spent</label><input type="number" id="pr-time" value="20" min="0" /></div>
+      </div>
+      <div style="margin-top: 14px;"><button class="btn primary" id="pr-add-btn">Log session</button></div>
+    </div>
+    <div class="card" id="pr-stats-card"></div>
+    <div id="practice-list"></div>
+  </section>
+
+  <!-- LEARNING TRACKER -->
+  <section class="panel" id="panel-learning">
+    <div class="card">
+      <h3>Track a learning topic</h3>
+      <div class="row">
+        <div><label>Topic</label><input type="text" id="ln-topic" placeholder="React Hooks" /></div>
+        <div><label>Category</label><input type="text" id="ln-category" placeholder="Frontend" /></div>
+        <div><label>Status</label>
+          <select id="ln-status">
+            <option value="not-started">not started</option>
+            <option value="in-progress">in progress</option>
+            <option value="done">done</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div style="flex:2"><label>Progress: <span id="ln-progress-val">0</span>%</label>
+          <input type="range" id="ln-progress" min="0" max="100" value="0" />
+        </div>
+      </div>
+      <label>Notes</label>
+      <textarea id="ln-notes" placeholder="What's clicking, what's still confusing?"></textarea>
+      <div style="margin-top: 14px;"><button class="btn primary" id="ln-add-btn">Add topic</button></div>
+    </div>
+    <div id="learning-list"></div>
+  </section>
+
+  <!-- GITHUB -->
+  <section class="panel" id="panel-github">
+    <div class="card">
+      <h3>Connect GitHub</h3>
+      <p>Enter a public GitHub username to pull profile stats and recent repos. No OAuth or password needed — this only reads public data.</p>
+      <div class="row">
+        <div><input type="text" id="gh-username" placeholder="octocat" /></div>
+        <div style="flex: 0;"><button class="btn primary" id="gh-connect-btn">Connect</button></div>
+      </div>
+    </div>
+    <div id="github-output"></div>
+  </section>
+
+  <!-- RESUME -->
+  <section class="panel" id="panel-resume">
+    <div class="card">
+      <h3>Resume details</h3>
+      <div class="row">
+        <div><label>Full name</label><input type="text" id="rs-name" /></div>
+        <div><label>Title</label><input type="text" id="rs-title" placeholder="Frontend Developer" /></div>
+      </div>
+      <div class="row">
+        <div><label>Email</label><input type="email" id="rs-email" /></div>
+        <div><label>Location</label><input type="text" id="rs-location" /></div>
+      </div>
+      <label>Summary</label>
+      <textarea id="rs-summary" placeholder="2-3 sentence professional summary"></textarea>
+      <label>Skills (comma separated)</label>
+      <input type="text" id="rs-skills" placeholder="JavaScript, React, Node.js, SQL" />
+      <label>Experience (one entry per line — "Role @ Company | Dates | short description")</label>
+      <textarea id="rs-experience" placeholder="Frontend Developer @ Acme Co | 2024–Present | Built and shipped the customer dashboard"></textarea>
+      <label>Education (one per line — "Degree | School | Year")</label>
+      <textarea id="rs-education" placeholder="B.S. Computer Science | State University | 2023"></textarea>
+      <div class="row">
+        <div><label>GitHub URL</label><input type="text" id="rs-link-github" /></div>
+        <div><label>LinkedIn URL</label><input type="text" id="rs-link-linkedin" /></div>
+        <div><label>Portfolio URL</label><input type="text" id="rs-link-portfolio" /></div>
+      </div>
+      <div style="margin-top: 14px; display:flex; gap:10px;">
+        <button class="btn primary" id="rs-save-btn">Save resume</button>
+        <button class="btn" id="rs-export-btn">Export as Markdown</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Preview</h3>
+      <pre class="readme-out" id="rs-preview">// fill in the form and save to preview</pre>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
